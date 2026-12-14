@@ -1,9 +1,9 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "laravel/laravel",
+    "name": "abdul-iqbal/laravel-booking-api",
     "type": "project",
-    "description": "The skeleton application for the Laravel framework.",
-    "keywords": ["laravel", "framework"],
+    "description": "Client-safe booking and scheduling API showcase",
+    "keywords": ["laravel", "booking", "scheduling", "api"],
     "license": "MIT",
     "require": {
         "php": "^8.3",
