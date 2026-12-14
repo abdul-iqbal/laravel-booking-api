@@ -1,5 +1,7 @@
 # Laravel Booking API
 
+[![Tests](https://github.com/abdul-iqbal/laravel-booking-api/actions/workflows/tests.yml/badge.svg)](https://github.com/abdul-iqbal/laravel-booking-api/actions/workflows/tests.yml)
+
 A client-safe Laravel 13 scheduling API that demonstrates versioned routing, API-key authentication, conflict detection, validated partial updates, resource serialization, automated tests, and CI.
 
 **Status:** runnable engineering sample. It uses synthetic data and intentionally excludes client code.
@@ -44,6 +46,8 @@ curl -H 'X-API-Key: replace-with-a-local-development-key' \
 | `GET` | `/api/v1/bookings/{booking}` | Retrieve one booking |
 | `PUT/PATCH` | `/api/v1/bookings/{booking}` | Update a booking with full interval validation |
 
+The machine-readable API contract is available in [`docs/openapi.yaml`](docs/openapi.yaml).
+
 ## Verification
 
 ```bash
@@ -56,3 +60,7 @@ The API returns `401` for a missing/invalid key, `422` for invalid data, and `40
 ## Scope note
 
 This is original, client-safe showcase code. The API-key middleware demonstrates a service-to-service boundary; a production application would normally use an identity provider, scoped tokens, per-user authorization policies, durable audit events, and database-specific concurrency controls.
+
+## License and security
+
+The sample code is available under the [MIT License](LICENSE). Please report suspected vulnerabilities using the [security policy](SECURITY.md).

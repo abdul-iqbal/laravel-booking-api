@@ -51,3 +51,7 @@ jobs:
 
       - name: Check code style
         run: vendor/bin/pint --test
+
+      - name: Validate OpenAPI contract
+        if: matrix.php == '8.3'
+        run: npx --yes @redocly/cli@2.91.0 lint docs/openapi.yaml
