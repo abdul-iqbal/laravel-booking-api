@@ -1,14 +1,21 @@
 # Laravel Booking API
 
-A client-safe Laravel 13 scheduling and booking API sample. It covers validation of booking lifecycle data, date-based filtering, Eloquent persistence, and pagination.
+A client-safe Laravel 13 scheduling API that demonstrates versioned routing, API-key authentication, conflict detection, validated partial updates, resource serialization, automated tests, and CI.
+
+**Status:** runnable engineering sample. It uses synthetic data and intentionally excludes client code.
 
 ## Technical highlights
 
-- Laravel 13 API resource patterns
-- Booking validation, including a valid start/end time relationship
+- Versioned `/api/v1` routes outside the browser/CSRF middleware stack
+- API-key authentication and rate limiting for every endpoint
+- Form Requests and API Resources for validation and controlled serialization
+- Booking interval validation for create and partial-update requests
+- Overlap protection for active bookings
 - Eloquent model casting for schedule data
 - Filterable, paginated list endpoint for calendars and dashboards
-- Migration-first database design
+- SQLite-friendly migration-first design with useful indexes
+- Feature tests covering authentication, validation, conflicts, cancellation, updates, and filtering
+- GitHub Actions test and formatting checks across supported PHP versions
 
 ## Quick start
 
@@ -21,8 +28,31 @@ php artisan migrate
 php artisan serve
 ```
 
-Use `GET /api/bookings?date=2026-08-01` for a date-filtered calendar feed.
+Set a local `PORTFOLIO_API_KEY`, then send it as `X-API-Key`:
+
+```bash
+curl -H 'X-API-Key: replace-with-a-local-development-key' \
+  'http://127.0.0.1:8000/api/v1/bookings?date=2027-01-10'
+```
+
+## Endpoints
+
+| Method | Route | Purpose |
+| --- | --- | --- |
+| `GET` | `/api/v1/bookings` | Paginated list; optional `date=YYYY-MM-DD` filter |
+| `POST` | `/api/v1/bookings` | Create a non-overlapping booking |
+| `GET` | `/api/v1/bookings/{booking}` | Retrieve one booking |
+| `PUT/PATCH` | `/api/v1/bookings/{booking}` | Update a booking with full interval validation |
+
+## Verification
+
+```bash
+composer test
+vendor/bin/pint --test
+```
+
+The API returns `401` for a missing/invalid key, `422` for invalid data, and `409` for an overlapping active booking.
 
 ## Scope note
 
-This is original, client-safe showcase code. It does not include client data, credentials, or proprietary booking logic.
+This is original, client-safe showcase code. The API-key middleware demonstrates a service-to-service boundary; a production application would normally use an identity provider, scoped tokens, per-user authorization policies, durable audit events, and database-specific concurrency controls.
