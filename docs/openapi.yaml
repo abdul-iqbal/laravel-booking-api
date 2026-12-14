@@ -1,0 +1,170 @@
+openapi: 3.1.0
+info:
+  title: Laravel Booking API
+  version: 1.0.0
+  description: Client-safe scheduling API with authenticated, conflict-aware booking operations.
+  license:
+    name: MIT
+    identifier: MIT
+servers:
+  - url: http://127.0.0.1:8000
+security:
+  - ApiKey: []
+paths:
+  /api/v1/bookings:
+    get:
+      operationId: listBookings
+      summary: List bookings
+      parameters:
+        - name: date
+          in: query
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: Paginated booking collection
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Booking'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+    post:
+      operationId: createBooking
+      summary: Create a booking
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BookingInput'
+      responses:
+        '201':
+          description: Booking created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookingEnvelope'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /api/v1/bookings/{booking}:
+    parameters:
+      - $ref: '#/components/parameters/BookingId'
+    get:
+      operationId: getBooking
+      summary: Retrieve a booking
+      responses:
+        '200':
+          description: Booking resource
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookingEnvelope'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    patch:
+      operationId: updateBooking
+      summary: Update a booking
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BookingUpdate'
+      responses:
+        '200':
+          description: Booking updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookingEnvelope'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+components:
+  securitySchemes:
+    ApiKey:
+      type: apiKey
+      in: header
+      name: X-API-Key
+  parameters:
+    BookingId:
+      name: booking
+      in: path
+      required: true
+      schema:
+        type: integer
+        minimum: 1
+  schemas:
+    BookingInput:
+      type: object
+      additionalProperties: false
+      required: [customer_name, customer_email, starts_at, ends_at, status]
+      properties:
+        customer_name: { type: string, maxLength: 160 }
+        customer_email: { type: string, format: email, maxLength: 255 }
+        starts_at: { type: string, format: date-time }
+        ends_at: { type: string, format: date-time }
+        status: { type: string, enum: [pending, confirmed, cancelled] }
+        notes: { type: [string, 'null'], maxLength: 2000 }
+    BookingUpdate:
+      type: object
+      additionalProperties: false
+      properties:
+        customer_name: { type: string, maxLength: 160 }
+        customer_email: { type: string, format: email, maxLength: 255 }
+        starts_at: { type: string, format: date-time }
+        ends_at: { type: string, format: date-time }
+        status: { type: string, enum: [pending, confirmed, cancelled] }
+        notes: { type: [string, 'null'], maxLength: 2000 }
+    Booking:
+      allOf:
+        - $ref: '#/components/schemas/BookingInput'
+        - type: object
+          required: [id, created_at, updated_at]
+          properties:
+            id: { type: integer }
+            created_at: { type: string, format: date-time }
+            updated_at: { type: string, format: date-time }
+    BookingEnvelope:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: '#/components/schemas/Booking'
+    Error:
+      type: object
+      required: [message]
+      properties:
+        message: { type: string }
+  responses:
+    Unauthenticated:
+      description: Missing or invalid API key
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Conflict:
+      description: Booking overlaps an active booking
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    ValidationError:
+      description: Request validation failed
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
